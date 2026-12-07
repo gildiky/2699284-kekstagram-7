@@ -1,5 +1,5 @@
-// js/main.js
 import { generatePhotos } from './data.js';
+import { renderPictures } from './render-pictures.js';
 
-// Вызываем функцию генерации данных
-generatePhotos();
+const photos = generatePhotos();
+renderPictures(photos);

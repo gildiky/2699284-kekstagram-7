@@ -1,3 +1,5 @@
+import { resetImageEditor } from './image-editor.js';
+
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
@@ -96,9 +98,11 @@ function closeUploadForm() {
   fileInput.value = '';
   uploadForm.reset();
   pristine.reset();
+  resetImageEditor();
 }
 
 const openUploadForm = () => {
+  resetImageEditor();
   overlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeyDown);

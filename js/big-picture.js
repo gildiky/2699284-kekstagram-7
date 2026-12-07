@@ -1,3 +1,5 @@
+const COMMENTS_PER_PAGE = 5;
+
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
 const likesCount = bigPicture.querySelector('.likes-count');
@@ -5,8 +7,13 @@ const commentsCount = bigPicture.querySelector('.comments-count');
 const commentsList = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
 const commentCountBlock = bigPicture.querySelector('.social__comment-count');
+const shownCommentsCount = commentCountBlock.querySelector('.social__comment-shown-count');
+const totalCommentsCount = commentCountBlock.querySelector('.social__comment-total-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
+
+let currentComments = [];
+let renderedCommentsCount = 0;
 
 const createCommentElement = ({ avatar, name, message }) => {
   const commentItem = document.createElement('li');
@@ -27,17 +34,43 @@ const createCommentElement = ({ avatar, name, message }) => {
   return commentItem;
 };
 
-const renderComments = (comments) => {
-  commentsList.innerHTML = '';
+const updateCommentsStatus = () => {
+  if (shownCommentsCount && totalCommentsCount) {
+    shownCommentsCount.textContent = renderedCommentsCount;
+    totalCommentsCount.textContent = currentComments.length;
+  } else {
+    commentCountBlock.textContent = `${renderedCommentsCount} из ${currentComments.length} комментариев`;
+  }
+
+  if (renderedCommentsCount >= currentComments.length) {
+    commentsLoader.classList.add('hidden');
+  } else {
+    commentsLoader.classList.remove('hidden');
+  }
+};
+
+const renderNextComments = () => {
+  const nextComments = currentComments.slice(
+    renderedCommentsCount,
+    renderedCommentsCount + COMMENTS_PER_PAGE
+  );
   const fragment = document.createDocumentFragment();
 
-  for (const comment of comments) {
+  for (const comment of nextComments) {
     fragment.append(createCommentElement(comment));
   }
 
   commentsList.append(fragment);
+  renderedCommentsCount += nextComments.length;
+
+  updateCommentsStatus();
 };
 
+const onCommentsLoaderClick = () => {
+  renderNextComments();
+};
+
+// Обработчик нажатия Escape
 const onDocumentKeyDown = (evt) => {
   if (evt.key === 'Escape') {
     evt.preventDefault();
@@ -62,10 +95,14 @@ const openBigPicture = ({ url, description, likes, comments }) => {
   commentsCount.textContent = comments.length;
   socialCaption.textContent = description;
 
-  renderComments(comments);
+  commentCountBlock.classList.remove('hidden');
+  commentsLoader.classList.remove('hidden');
 
-  commentCountBlock.classList.add('hidden');
-  commentsLoader.classList.add('hidden');
+  commentsList.innerHTML = '';
+  currentComments = comments;
+  renderedCommentsCount = 0;
+
+  renderNextComments();
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -73,6 +110,7 @@ const openBigPicture = ({ url, description, likes, comments }) => {
   document.addEventListener('keydown', onDocumentKeyDown);
 };
 
+commentsLoader.addEventListener('click', onCommentsLoaderClick);
 closeButton.addEventListener('click', onCloseButtonClick);
 
 export { openBigPicture };

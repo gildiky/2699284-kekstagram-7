@@ -1,6 +1,5 @@
 // js/util.js
 
-// Вспомогательная функция для получения случайного целого числа из диапазона
 const getRandomInteger = (min, max) => {
   const lower = Math.ceil(Math.min(Math.abs(min), Math.abs(max)));
   const upper = Math.floor(Math.max(Math.abs(min), Math.abs(max)));
@@ -8,7 +7,17 @@ const getRandomInteger = (min, max) => {
   return Math.floor(result);
 };
 
-// Вспомогательная функция для получения случайного элемента из массива
 const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
 
-export { getRandomInteger, getRandomArrayElement };
+
+const debounce = (callback, timeoutDelay = 500) => {
+  let timeoutId;
+
+  return (...rest) => {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => callback.apply(null, rest), timeoutDelay);
+  };
+};
+
+export { getRandomInteger, getRandomArrayElement, debounce };

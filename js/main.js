@@ -2,10 +2,16 @@ import { getData } from './api.js';
 import { renderPictures } from './render-pictures.js';
 import './form.js';
 import './image-editor.js';
+import { initFilters } from './filters.js';
 
 getData()
   .then((photos) => {
     renderPictures(photos);
+    initFilters(photos);
+
+    document
+      .querySelector('.img-filters')
+      .classList.remove('img-filters--inactive');
   })
   .catch(() => {
     const errorMessage = document.createElement('div');

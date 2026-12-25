@@ -1,5 +1,6 @@
-const GET_DATA_URL = 'https://29.javascript.htmlacademy.pro/kekstagram/data';
-const SEND_DATA_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const API_URL = 'https://32.javascript.htmlacademy.pro/kekstagram';
+const GET_DATA_URL = `${API_URL}/data`;
+const SEND_DATA_URL = `${API_URL}/`;
 
 const getData = () =>
   fetch(GET_DATA_URL)

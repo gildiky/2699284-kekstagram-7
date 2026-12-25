@@ -8,6 +8,7 @@ const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
 const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
 const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 const defaultPreviewSrc = previewImage.src;
 let previewUrl = null;
 const overlay = uploadForm.querySelector('.img-upload__overlay');
@@ -119,6 +120,9 @@ function closeUploadForm() {
   }
 
   previewImage.src = defaultPreviewSrc;
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.removeProperty('background-image');
+  });
 
   fileInput.value = '';
   uploadForm.reset();
@@ -137,6 +141,9 @@ const onFileInputChange = () => {
   if (fileInput.files.length > 0) {
     previewUrl = URL.createObjectURL(fileInput.files[0]);
     previewImage.src = previewUrl;
+    effectPreviews.forEach((effectPreview) => {
+      effectPreview.style.backgroundImage = `url("${previewUrl}")`;
+    });
     openUploadForm();
   }
 };

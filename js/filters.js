@@ -1,24 +1,29 @@
 import { renderPictures } from './render-pictures.js';
 import { debounce } from './util.js';
 
+const RERENDER_DELAY = 500;
+const RANDOM_PHOTOS_COUNT = 10;
+
 const filters = document.querySelector('.img-filters');
+const filterButtons = filters.querySelectorAll('.img-filters__button');
 const defaultFilterButton = filters.querySelector('#filter-default');
 const randomFilterButton = filters.querySelector('#filter-random');
 const discussedFilterButton = filters.querySelector('#filter-discussed');
 
 const setActiveFilter = (activeButton) => {
-  filters.querySelector('.img-filters__button--active')
-    .classList.remove('img-filters__button--active');
-
+  filterButtons.forEach((button) => {
+    button.classList.remove('img-filters__button--active');
+  });
   activeButton.classList.add('img-filters__button--active');
 };
 
 const getRandomPhotos = (photos) => {
-  const shuffledPhotos = photos.slice();
-
-  shuffledPhotos.sort(() => Math.random() - 0.5);
-
-  return shuffledPhotos.slice(0, 10);
+  const copy = photos.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, RANDOM_PHOTOS_COUNT);
 };
 
 const getDiscussedPhotos = (photos) =>
@@ -37,24 +42,25 @@ const getFilteredPhotos = (photos, filter) => {
   }
 };
 
-const onFilterChange = (photos, filter, button) => {
-  setActiveFilter(button);
-  renderPictures(getFilteredPhotos(photos, filter));
-};
 
 const initFilters = (photos) => {
-  const debouncedFilterChange = debounce(onFilterChange);
+  const debouncedRender = debounce((filter) => {
+    renderPictures(getFilteredPhotos(photos, filter));
+  }, RERENDER_DELAY);
 
   defaultFilterButton.addEventListener('click', () => {
-    debouncedFilterChange(photos, 'default', defaultFilterButton);
+    setActiveFilter(defaultFilterButton);
+    debouncedRender('default');
   });
 
   randomFilterButton.addEventListener('click', () => {
-    debouncedFilterChange(photos, 'random', randomFilterButton);
+    setActiveFilter(randomFilterButton);
+    debouncedRender('random');
   });
 
   discussedFilterButton.addEventListener('click', () => {
-    debouncedFilterChange(photos, 'discussed', discussedFilterButton);
+    setActiveFilter(discussedFilterButton);
+    debouncedRender('discussed');
   });
 };
 

@@ -4,6 +4,8 @@ import './form.js';
 import './image-editor.js';
 import { initFilters } from './filters.js';
 
+const ERROR_SHOW_TIME = 5000;
+
 getData()
   .then((photos) => {
     renderPictures(photos);
@@ -19,4 +21,8 @@ getData()
     errorMessage.textContent = 'Не удалось загрузить фотографии. Попробуйте обновить страницу.';
 
     document.body.append(errorMessage);
+
+    setTimeout(() => {
+      errorMessage.remove();
+    }, ERROR_SHOW_TIME);
   });

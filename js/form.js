@@ -7,6 +7,9 @@ const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
 
 const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const defaultPreviewSrc = previewImage.src;
+let previewUrl = null;
 const overlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
@@ -110,6 +113,13 @@ function closeUploadForm() {
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeyDown);
 
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  previewImage.src = defaultPreviewSrc;
+
   fileInput.value = '';
   uploadForm.reset();
   pristine.reset();
@@ -125,6 +135,8 @@ const openUploadForm = () => {
 
 const onFileInputChange = () => {
   if (fileInput.files.length > 0) {
+    previewUrl = URL.createObjectURL(fileInput.files[0]);
+    previewImage.src = previewUrl;
     openUploadForm();
   }
 };

@@ -1,4 +1,5 @@
 import { resetImageEditor } from './image-editor.js';
+import { sendData } from './api.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -8,8 +9,18 @@ const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
 const overlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
+const blockSubmitButton = () => {
+  submitButton.disabled = true;
+};
+
+const unblockSubmitButton = () => {
+  submitButton.disabled = false;
+};
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const commentInput = uploadForm.querySelector('.text__description');
+const successTemplate = document.querySelector('#success');
+const errorTemplate = document.querySelector('#error');
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -80,7 +91,11 @@ const isInputFocused = () =>
   document.activeElement === hashtagsInput || document.activeElement === commentInput;
 
 const onDocumentKeyDown = (evt) => {
-  if (evt.key === 'Escape' && !isInputFocused()) {
+  if (
+    evt.key === 'Escape' &&
+    !isInputFocused() &&
+    !document.querySelector('.error')
+  ) {
     evt.preventDefault();
     closeUploadForm();
   }
@@ -114,9 +129,59 @@ const onFileInputChange = () => {
   }
 };
 
+const showMessage = (messageTemplate) => {
+  const messageElement = messageTemplate.content.cloneNode(true);
+  const message = messageElement.querySelector('section');
+  const messageButton = message.querySelector('button');
+
+  const onMessageEscKeydown = (evt) => {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      removeMessage();
+    }
+  };
+
+  const onOutsideClick = (evt) => {
+    if (evt.target === message) {
+      removeMessage();
+    }
+  };
+
+  function removeMessage() {
+    message.remove();
+    document.removeEventListener('keydown', onMessageEscKeydown);
+    message.removeEventListener('click', onOutsideClick);
+  }
+
+  messageButton.addEventListener('click', removeMessage);
+  message.addEventListener('click', onOutsideClick);
+  document.addEventListener('keydown', onMessageEscKeydown);
+
+  document.body.append(messageElement);
+};
+
+const sendFormData = () => {
+  blockSubmitButton();
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeUploadForm();
+      showMessage(successTemplate);
+    })
+    .catch(() => {
+      showMessage(errorTemplate);
+    })
+    .finally(() => {
+      unblockSubmitButton();
+    });
+};
+
+
 const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (pristine.validate()) {
+    sendFormData();
   }
 };
 

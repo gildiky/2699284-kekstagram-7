@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const COMMENTS_PER_PAGE = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -72,7 +74,7 @@ const onCommentsLoaderClick = () => {
 
 // Обработчик нажатия Escape
 const onDocumentKeyDown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }

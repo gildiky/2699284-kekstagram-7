@@ -9,6 +9,8 @@ const getRandomInteger = (min, max) => {
 
 const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
 
+const isEscapeKey = (evt) => evt.key === 'Escape';
+
 
 const debounce = (callback, timeoutDelay = 500) => {
   let timeoutId;
@@ -20,4 +22,4 @@ const debounce = (callback, timeoutDelay = 500) => {
   };
 };
 
-export { getRandomInteger, getRandomArrayElement, debounce };
+export { getRandomInteger, getRandomArrayElement, debounce, isEscapeKey };

@@ -1,5 +1,6 @@
 import { resetImageEditor } from './image-editor.js';
 import { sendData } from './api.js';
+import { isEscapeKey } from './util.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -96,7 +97,7 @@ const isInputFocused = () =>
 
 const onDocumentKeyDown = (evt) => {
   if (
-    evt.key === 'Escape' &&
+    isEscapeKey(evt) &&
     !isInputFocused() &&
     !document.querySelector('.error')
   ) {
@@ -154,7 +155,7 @@ const showMessage = (messageTemplate) => {
   const messageButton = message.querySelector('button');
 
   const onMessageEscKeydown = (evt) => {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       removeMessage();
     }
